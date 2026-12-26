@@ -1,4 +1,4 @@
-import { vineta, portada, portadaWeb, adorno, icono, aLapiz, esc, DIBUJOS, COMPOSICIONES } from "./dibujos.js?v=2";
+import { vineta, portada, portadaWeb, sello, adorno, icono, aLapiz, esc, DIBUJOS, COMPOSICIONES } from "./dibujos.js?v=4";
 
 const CLAVE = "del-lapiz-al-color:2";
 const CLAVE_ANTIGUA = "del-lapiz-al-color"; // primera versión: solo una lista de ideas
@@ -122,45 +122,28 @@ function dibujaCabecera() {
     ${w.enlace ? `<a class="boton" href="${esc(w.enlace)}" target="_blank" rel="noopener">Abrir la web</a>` : ""}`;
 }
 
-/* ---------- Página de cómic ---------- */
+/* ---------- Las ideas de una web, en tres columnas ---------- */
 
-// Anchos de cada tira. El alto es siempre 300, así que las viñetas encajan solas.
-function tiras(total, ancho) {
-  if (ancho < 640) return Array.from({ length: total }, () => [440]);
-  const modelos = ancho < 1000 ? [[560, 440], [440, 560]] : [[640, 460], [400, 540, 400], [460, 640], [520, 400, 440]];
-  const out = [];
-  let quedan = total, i = 0;
-  while (quedan > 0) {
-    let t = modelos[i++ % modelos.length];
-    if (quedan === 1) t = [total === 1 ? 640 : 940];
-    else if (t.length > quedan || (t.length === 3 && quedan === 4) ) t = modelos[0];
-    else if (t.length === 2 && quedan === 3 && ancho >= 1000) t = modelos[1];
-    out.push(t);
-    quedan -= t.length;
-  }
-  return out;
-}
+const SIGUIENTE = { idea: ["progreso", "Empezar"], progreso: ["acabada", "Acabada"] };
 
-const SIGUIENTE = { idea: ["progreso", "Empezar"], progreso: ["acabada", "Dar por acabada"] };
-
-function htmlVineta(it, W, izq, der, capas) {
+function htmlIdea(it, capas) {
   const sig = SIGUIENTE[it.estado], t = esc(it.titulo);
-  return `<article class="vineta" style="flex:${W} 1 0" data-id="${esc(it.id)}">
-    <div class="vineta-arte">${vineta(it, W, { izq, der, capas })}</div>
-    <div class="vineta-pie"><h3>${t}</h3>
-      ${it.nota ? `<p>${esc(it.nota)}</p>` : ""}
-      ${it.estado === "progreso" ? `<label class="nivel"><span>Lleva un ${it.avance} %</span><input type="range" min="5" max="95" step="5" value="${it.avance}" aria-label="Cuánto lleva hecho ${t}"></label>` : ""}
+  return `<li class="fila" data-id="${esc(it.id)}">
+    ${sello(it, capas)}
+    <div><h3>${t}</h3>
+      ${it.nota ? `<p title="${esc(it.nota)}">${esc(it.nota)}</p>` : ""}
+      ${it.estado === "progreso" ? `<label class="nivel"><span>${it.avance} %</span><input type="range" min="5" max="95" step="5" value="${it.avance}" aria-label="Cuánto lleva hecho ${t}"></label>` : ""}
       <div class="mandos">
         ${sig ? `<button type="button" class="boton lleno" data-pasar="${sig[0]}" aria-label="${sig[1]}: ${t}">${sig[1]}</button>` : ""}
         ${it.web ? "" : `<button type="button" class="boton" data-convertir aria-label="Convertir en web: ${t}">Convertir en web</button>`}
         <button type="button" class="boton" data-editar aria-label="Editar ${t}">Editar</button>
-        ${it.enlace ? `<a href="${esc(it.enlace)}" target="_blank" rel="noopener" aria-label="Abrir ${t} en otra pestaña">Abrir la web</a>` : ""}
+        ${it.enlace ? `<a href="${esc(it.enlace)}" target="_blank" rel="noopener" aria-label="Abrir ${t} en otra pestaña">Abrir</a>` : ""}
       </div></div>
-  </article>`;
+  </li>`;
 }
 
 const VACIOS = {
-  idea: "La hoja está en blanco. Apunta arriba la primera idea.",
+  idea: "Apunta arriba la primera idea.",
   progreso: "Pulsa «Empezar» en una idea y pasará aquí.",
   acabada: "Aquí irán las que termines.",
 };
@@ -180,25 +163,18 @@ function dibuja(cambio) {
   if (!abierta) return dibujaEstante();
   dibujaCabecera();
   const suyas = deWeb(abierta);
-  for (const pagina of document.querySelectorAll(".pagina")) {
-    const estado = pagina.dataset.estado, lista = suyas.filter((i) => i.estado === estado);
-    $(`[data-cuenta="${estado}"]`).textContent = lista.length;
-    if (!lista.length) { pagina.innerHTML = hojaVacia(VACIOS[estado]); continue; }
-    let k = 0;
-    pagina.innerHTML = tiras(lista.length, pagina.clientWidth).map((t, fila) => {
-      const inc = fila % 2 ? -13 : 13;
-      return `<div class="tira${t.length === 1 ? " sola" : ""}">${t.map((W, i) =>
-        {
-        const it = lista[k++];
-        return htmlVineta(it, W, i ? inc : 0, i < t.length - 1 ? inc : 0, it.id === cambio?.id && ["lapiz", "tinta", "color"]);
-      }).join("")}</div>`;
-    }).join("");
+  for (const caja of document.querySelectorAll(".lista")) {
+    const estado = caja.dataset.estado, lista = suyas.filter((i) => i.estado === estado);
+    for (const n of document.querySelectorAll(`[data-cuenta="${estado}"]`)) n.textContent = lista.length;
+    caja.innerHTML = lista.length
+      ? `<ul>${lista.map((it) => htmlIdea(it, it.id === cambio?.id && ["lapiz", "tinta", "color"])).join("")}</ul>`
+      : `<p>${VACIOS[estado]}</p>`;
   }
   if (!cambio) return;
-  const v = $(`.vineta[data-id="${CSS.escape(cambio.id)}"]`);
+  const v = $(`.fila[data-id="${CSS.escape(cambio.id)}"]`);
   if (!v) return;
   animaCortes(v, cambio.antes);
-  v.closest(".tira").scrollIntoView({ block: "center" });
+  v.scrollIntoView({ block: "nearest" });
 }
 
 const hecho = (it) => ({ idea: [1, 0, 0], progreso: [1, 1, it.avance / 100], acabada: [1, 1, 1] })[it.estado];
@@ -375,7 +351,7 @@ function cambia(it, datos) {
   else ideas = ideas.map((i) => (i.id === it.id ? nueva : i));
   guarda();
   dibuja(nueva.estado !== it.estado ? { id: it.id, antes: it } : undefined);
-  $(`.vineta[data-id="${CSS.escape(it.id)}"] [data-editar]`)?.focus({ preventScroll: true });
+  $(`.fila[data-id="${CSS.escape(it.id)}"] [data-editar]`)?.focus({ preventScroll: true });
 }
 
 // Elige un dibujo que pegue con el título; si no hay pistas, una bombilla
@@ -418,7 +394,7 @@ rapido($("#crear-idea"), "Escribe un nombre para la idea.", (titulo) => {
   dibuja({ id: it.id });
 });
 
-const buscada = (el) => ideas.find((i) => i.id === el.closest(".vineta")?.dataset.id);
+const buscada = (el) => ideas.find((i) => i.id === el.closest(".fila")?.dataset.id);
 $("main").addEventListener("click", (e) => {
   const b = e.target.closest("button"), it = b && buscada(b);
   if (b?.id === "editar-web") return abreWeb(abierta);
@@ -437,8 +413,8 @@ $("main").addEventListener("input", (e) => {
   const nivel = e.target.closest(".nivel"), it = nivel && buscada(nivel);
   if (!it) return;
   it.avance = Number(e.target.value);
-  $("span", nivel).textContent = `Lleva un ${it.avance} %`;
-  const v = nivel.closest(".vineta");
+  $("span", nivel).textContent = `${it.avance} %`;
+  const v = nivel.closest(".fila");
   $('.corte[data-capa="color"]', v).style.transform = `translateX(${-(1 - it.avance / 100) * Number($(".dibujo", v).dataset.largo)}px)`;
   guarda();
 });

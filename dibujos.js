@@ -297,6 +297,13 @@ export function portadaWeb(web, avance) {
   return vineta({ ...web, estado, avance }, W, { H, formas });
 }
 
+/** Miniatura cuadrada de una idea, para verlas todas de un vistazo. */
+export function sello(it, capas) {
+  const k = it.colores;
+  const formas = [rect(-10, -10, 120, 120, k[0]), circ(50, 50, 41, k[1], { puntos: 1 }), ...dibujo(it.dibujo, 50, 50, 72, k)];
+  return vineta(it, 100, { H: 100, formas, capas });
+}
+
 /** Dibujo grande y suelto para la cabecera de una web. */
 export const adorno = (web) =>
   `<svg viewBox="-14 -14 248 248" aria-hidden="true">${capa([circ(110, 110, 106, web.colores[1], { puntos: 1 }), ...dibujo(web.dibujo, 110, 110, 172, web.colores)], "color", { sw: 5 })}</svg>`;
@@ -308,8 +315,10 @@ export function vineta(it, W, { izq = 0, der = 0, capas, H = ALTO, formas = pant
   const ver = capas || { idea: ["lapiz"], progreso: ["tinta", "color"], acabada: ["color"] }[it.estado];
   const guias = `<path d="M0 0L${W} ${H}M${W} 0L0 ${H}M${W / 2} -10V${H + 10}M-10 ${H / 2}H${W + 10}M${W / 3} -6V${H + 6}M${(W * 2) / 3} -6V${H + 6}"/>`;
   const avance = { lapiz: 1, tinta: it.estado === "idea" ? 0 : 1, color: it.estado === "idea" ? 0 : it.estado === "acabada" ? 1 : it.avance / 100 };
-  const largo = W + 90;
-  const pliegos = ver.map((m) => `<clipPath id="${id}${m}"><path class="corte" data-capa="${m}" style="transform:translateX(${n(-(1 - avance[m]) * largo)}px)" d="M-60 -12H${W + 50}L${W + 24} ${H + 12}H-60Z"/></clipPath>
+  // Inclinación del borde del color: más suave en los dibujos pequeños
+  const [arriba, abajo, margen] = W < 200 ? [12, 4, 16] : [50, 24, 90];
+  const largo = W + margen;
+  const pliegos = ver.map((m) => `<clipPath id="${id}${m}"><path class="corte" data-capa="${m}" style="transform:translateX(${n(-(1 - avance[m]) * largo)}px)" d="M-60 -12H${W + arriba}L${W + abajo} ${H + 12}H-60Z"/></clipPath>
     <g clip-path="url(#${id}${m})">${m === "tinta" ? `<path d="${marco}" fill="#fff"/>` : ""}${capa(formas, m, { guias })}</g>`).join("");
   const borde = it.estado === "idea"
     ? aLapiz(marco) + aLapiz(`M${izq - 14} 0H${W + der + 14}M${-izq - 14} ${H}H${W - der + 14}`, 1.2)
