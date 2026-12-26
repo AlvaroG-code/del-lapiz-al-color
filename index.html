@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Del lápiz al color: control de ideas web</title>
-<meta name="description" content="Un sitio para apuntar ideas de diseño web y saber cuáles están en progreso y cuáles acabadas.">
+<title>Del lápiz al color: mis webs y sus ideas</title>
+<meta name="description" content="Crea la web que estás haciendo y guarda dentro sus ideas: pendientes, en progreso y acabadas.">
 <meta property="og:title" content="Del lápiz al color">
 <meta property="og:description" content="Apunta tus ideas de diseño web y controla cómo van.">
 <meta name="theme-color" content="#ffffff">
@@ -12,10 +12,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Shantell+Sans:BNCE,INFM,SPAC,wght@-40..40,0..100,0..100,300..800&display=swap">
-<link rel="stylesheet" href="estilos.css">
+<link rel="stylesheet" href="estilos.css?v=2">
 </head>
-<body id="arriba">
-<a class="saltar" href="#ideas">Saltar a las ideas</a>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
 
 <svg class="recursos" width="0" height="0" aria-hidden="true">
   <defs>
@@ -24,15 +24,16 @@
 </svg>
 
 <header class="barra">
-  <a class="autor" href="#arriba">Mis ideas web</a>
-  <nav aria-label="Secciones">
+  <a class="autor" href="#inicio">Mis webs</a>
+  <nav id="secciones" aria-label="Ideas de esta web" hidden>
     <a href="#ideas">Ideas <span data-cuenta="idea"></span></a>
     <a href="#progreso">En progreso <span data-cuenta="progreso"></span></a>
     <a href="#acabadas">Acabadas <span data-cuenta="acabada"></span></a>
   </nav>
 </header>
 
-<main>
+<main id="contenido" tabindex="-1">
+<div id="vista-inicio">
   <section class="portada" aria-labelledby="titulo">
     <h1 id="titulo" class="oculto">Del lápiz al color</h1>
     <div class="lamina" id="lamina">
@@ -46,12 +47,33 @@
         <svg viewBox="0 0 60 120" aria-hidden="true"><g stroke="#000" stroke-width="4" stroke-linejoin="round"><path d="M22 54H38L35 116H25Z" fill="#fff"/><path d="M19 46H41V58H19Z" fill="#000"/><path d="M30 3L43 34L39 46H21L17 34Z" fill="#fff"/><path d="M30 6V28" fill="none"/><circle cx="30" cy="31" r="3" fill="#000"/></g></svg>
       </div>
     </div>
-    <form class="cartela" id="rapida" novalidate>
-      <label for="rapida-titulo">¿Qué web se te ha ocurrido?</label>
-      <div><input id="rapida-titulo" maxlength="40" autocomplete="off" aria-describedby="error-rapida"><button type="submit" class="boton lleno">Apuntar</button></div>
-      <p class="error" id="error-rapida" role="alert"></p>
+    <form class="cartela" id="crear-web" novalidate>
+      <label for="web-nueva">¿Qué web estás haciendo?</label>
+      <div><input id="web-nueva" maxlength="40" autocomplete="off" aria-describedby="error-web"><button type="submit" class="boton lleno">Crear web</button></div>
+      <p class="error" id="error-web" role="alert"></p>
     </form>
   </section>
+
+  <section class="tramo tramo-webs" aria-labelledby="t-webs">
+    <header><h2 id="t-webs">Mis webs</h2><p id="resumen"></p></header>
+    <div id="estante"></div>
+  </section>
+</div>
+
+<div id="vista-web" hidden>
+  <section class="cabecera" id="cabecera" aria-labelledby="nombre-web">
+    <div>
+      <a class="boton" href="#inicio">Todas las webs</a>
+      <h1 id="nombre-web" tabindex="-1"></h1>
+      <div class="datos" id="datos-web"></div>
+    </div>
+    <div class="adorno" id="adorno"></div>
+  </section>
+  <form class="cartela" id="crear-idea" novalidate>
+    <label for="idea-nueva" id="pregunta"></label>
+    <div><input id="idea-nueva" maxlength="40" autocomplete="off" aria-describedby="error-idea"><button type="submit" class="boton lleno">Apuntar</button></div>
+    <p class="error" id="error-idea" role="alert"></p>
+  </form>
 
   <section class="tramo tramo-idea" id="ideas" aria-labelledby="t-ideas">
     <header><h2 id="t-ideas">Ideas</h2><p>A lápiz, hasta que te pongas con ellas.</p></header>
@@ -67,11 +89,12 @@
     <header><h2 id="t-acabadas">Acabadas</h2><p>A todo color.</p></header>
     <div class="pagina" data-estado="acabada"></div>
   </section>
+</div>
   <noscript><p class="cartela">Esta página necesita JavaScript para funcionar.</p></noscript>
 </main>
 
 <footer class="copia">
-  <p id="aviso" role="status">Tus ideas se guardan solo en este navegador. Descarga una copia para no perderlas o para pasarlas a otro equipo.</p>
+  <p id="aviso" role="status">Todo se guarda solo en este navegador. Descarga una copia para no perderlo o para pasarlo a otro equipo.</p>
   <div>
     <button type="button" class="boton" id="descargar">Descargar copia</button>
     <button type="button" class="boton" id="cargar">Cargar copia</button>
@@ -80,15 +103,16 @@
 </footer>
 
 <dialog id="ficha" aria-labelledby="ficha-titulo">
-  <form method="dialog" id="formulario" novalidate>
+  <form method="dialog" class="formulario" novalidate>
     <div class="ficha-muestra">
-      <h2 id="ficha-titulo">Editar</h2>
-      <div id="muestra"></div>
+      <h2 id="ficha-titulo">Editar idea</h2>
+      <div class="muestra"></div>
     </div>
     <div class="ficha-campos">
       <label>Título<input name="titulo" maxlength="40" required autocomplete="off" aria-describedby="error-titulo"></label>
-      <p class="error" id="error-titulo" role="alert"></p>
+      <p class="error" data-error="titulo" id="error-titulo" role="alert"></p>
       <label>De qué va<textarea name="nota" rows="2" maxlength="180"></textarea></label>
+      <label>Web<select name="web"></select></label>
       <fieldset class="segmentos"><legend>Estado</legend>
         <label><input type="radio" name="estado" value="idea"><span>Idea</span></label>
         <label><input type="radio" name="estado" value="progreso"><span>En progreso</span></label>
@@ -96,24 +120,52 @@
       </fieldset>
       <label id="campo-avance">Cuánto llevas hecho: <output name="ver"></output><input type="range" name="avance" min="5" max="95" step="5"></label>
       <label>Enlace<input name="enlace" type="url" placeholder="https://" autocomplete="off" aria-describedby="error-enlace"></label>
-      <p class="error" id="error-enlace" role="alert"></p>
+      <p class="error" data-error="enlace" id="error-enlace" role="alert"></p>
       <label>Forma de la página<select name="composicion"></select></label>
-      <fieldset class="iconos"><legend>Dibujo</legend><div id="iconos"></div></fieldset>
+      <fieldset class="iconos"><legend>Dibujo</legend><div class="rejilla"></div></fieldset>
       <fieldset class="colores"><legend>Colores</legend>
         <label>Fondo<input type="color" name="c0"></label>
         <label>Principal<input type="color" name="c1"></label>
         <label>Acento<input type="color" name="c2"></label>
-        <button type="button" class="boton" id="azar">Probar otros</button>
+        <button type="button" class="boton" data-azar>Probar otros</button>
       </fieldset>
       <div class="acciones">
         <button type="submit" class="boton lleno" value="guardar">Guardar</button>
-        <button type="button" class="boton" id="cancelar">Cancelar</button>
-        <button type="button" class="boton borrar" id="borrar">Borrar</button>
+        <button type="button" class="boton" data-cancelar>Cancelar</button>
+        <button type="button" class="boton borrar" data-borrar>Borrar</button>
       </div>
     </div>
   </form>
 </dialog>
 
-<script type="module" src="app.js"></script>
+<dialog id="ficha-web" aria-labelledby="ficha-web-titulo">
+  <form method="dialog" class="formulario" novalidate>
+    <div class="ficha-muestra">
+      <h2 id="ficha-web-titulo">Editar web</h2>
+      <div class="muestra estrecha"></div>
+    </div>
+    <div class="ficha-campos">
+      <label>Nombre<input name="titulo" maxlength="40" required autocomplete="off" aria-describedby="error-titulo-web"></label>
+      <p class="error" data-error="titulo" id="error-titulo-web" role="alert"></p>
+      <label>De qué va<textarea name="nota" rows="3" maxlength="180"></textarea></label>
+      <label>Enlace<input name="enlace" type="url" placeholder="https://" autocomplete="off" aria-describedby="error-enlace-web"></label>
+      <p class="error" data-error="enlace" id="error-enlace-web" role="alert"></p>
+      <fieldset class="iconos"><legend>Dibujo</legend><div class="rejilla"></div></fieldset>
+      <fieldset class="colores"><legend>Colores</legend>
+        <label>Fondo<input type="color" name="c0"></label>
+        <label>Principal<input type="color" name="c1"></label>
+        <label>Acento<input type="color" name="c2"></label>
+        <button type="button" class="boton" data-azar>Probar otros</button>
+      </fieldset>
+      <div class="acciones">
+        <button type="submit" class="boton lleno" value="guardar">Guardar</button>
+        <button type="button" class="boton" data-cancelar>Cancelar</button>
+        <button type="button" class="boton borrar" data-borrar>Borrar</button>
+      </div>
+    </div>
+  </form>
+</dialog>
+
+<script type="module" src="app.js?v=2"></script>
 </body>
 </html>

@@ -275,15 +275,36 @@ export const aLapiz = (d, grosor = 2) =>
 
 let serie = 0;
 
-/** Viñeta completa. izq y der inclinan sus bordes para que encajen entre sí. */
-export function vineta(it, W, { izq = 0, der = 0, capas } = {}) {
-  const id = `v${++serie}`, k = it.colores, H = ALTO;
-  const marco = `M${izq} 0H${W + der}L${W - der} ${H}H${-izq}Z`;
-  const formas = [
-    rect(-30, -6, W + 60, H + 12, k[0]),
+// La página web que se ve dentro de una viñeta
+function pantalla(it, W) {
+  const k = it.colores;
+  return [
+    rect(-30, -6, W + 60, ALTO + 12, k[0]),
     ...(COMPOSICIONES[it.composicion] || COMPOSICIONES.portada).hacer(W, it, k),
     rect(-30, -8, W + 60, 34, "w"), circ(26, 13, 4.5, k[2]), circ(41, 13, 4.5, k[1]), circ(56, 13, 4.5, "w"), rect(76, 7, W * 0.4, 12, "w", { r: 6, sw: 2 }),
   ];
+}
+
+/** Portada de cómic de una web. Se colorea según lo avanzadas que estén sus ideas (0 a 100). */
+export function portadaWeb(web, avance) {
+  const W = 300, H = 410, k = web.colores, t = bloqueTitulo(web.titulo, 24, 24, W - 56, 72);
+  const cy = Math.max(248, t.fin + 118);
+  const formas = [
+    rect(-30, -10, W + 60, H + 20, k[0]), circ(W / 2, cy, 112, k[1], { puntos: 1 }),
+    ...dibujo(web.dibujo, W / 2, cy, 176, k), rect(-30, H - 34, W + 60, 50, k[2]), ...t.formas,
+  ];
+  const estado = avance <= 0 ? "idea" : avance >= 100 ? "acabada" : "progreso";
+  return vineta({ ...web, estado, avance }, W, { H, formas });
+}
+
+/** Dibujo grande y suelto para la cabecera de una web. */
+export const adorno = (web) =>
+  `<svg viewBox="-14 -14 248 248" aria-hidden="true">${capa([circ(110, 110, 106, web.colores[1], { puntos: 1 }), ...dibujo(web.dibujo, 110, 110, 172, web.colores)], "color", { sw: 5 })}</svg>`;
+
+/** Viñeta completa. izq y der inclinan sus bordes para que encajen entre sí. */
+export function vineta(it, W, { izq = 0, der = 0, capas, H = ALTO, formas = pantalla(it, W) } = {}) {
+  const id = `v${++serie}`;
+  const marco = `M${izq} 0H${W + der}L${W - der} ${H}H${-izq}Z`;
   const ver = capas || { idea: ["lapiz"], progreso: ["tinta", "color"], acabada: ["color"] }[it.estado];
   const guias = `<path d="M0 0L${W} ${H}M${W} 0L0 ${H}M${W / 2} -10V${H + 10}M-10 ${H / 2}H${W + 10}M${W / 3} -6V${H + 6}M${(W * 2) / 3} -6V${H + 6}"/>`;
   const avance = { lapiz: 1, tinta: it.estado === "idea" ? 0 : 1, color: it.estado === "idea" ? 0 : it.estado === "acabada" ? 1 : it.avance / 100 };
