@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Del lápiz al color: control de ideas web</title>
+<meta name="description" content="Un sitio para apuntar ideas de diseño web y saber cuáles están en progreso y cuáles acabadas.">
+<meta property="og:title" content="Del lápiz al color">
+<meta property="og:description" content="Apunta tus ideas de diseño web y controla cómo van.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Shantell+Sans:BNCE,INFM,SPAC,wght@-40..40,0..100,0..100,300..800&display=swap">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body id="arriba">
+<a class="saltar" href="#ideas">Saltar a las ideas</a>
+
+<svg class="recursos" width="0" height="0" aria-hidden="true">
+  <defs>
+    <pattern id="puntos" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="3.5" cy="3.5" r="1.5" fill="#000" fill-opacity=".2"/></pattern>
+  </defs>
+</svg>
+
+<header class="barra">
+  <a class="autor" href="#arriba">Mis ideas web</a>
+  <nav aria-label="Secciones">
+    <a href="#ideas">Ideas <span data-cuenta="idea"></span></a>
+    <a href="#progreso">En progreso <span data-cuenta="progreso"></span></a>
+    <a href="#acabadas">Acabadas <span data-cuenta="acabada"></span></a>
+  </nav>
+</header>
+
+<main>
+  <section class="portada" aria-labelledby="titulo">
+    <h1 id="titulo" class="oculto">Del lápiz al color</h1>
+    <div class="lamina" id="lamina">
+      <div class="pliego" data-pliego="lapiz"></div>
+      <div class="pliego" data-pliego="tinta"></div>
+      <div class="pliego" data-pliego="color"></div>
+      <div class="util" id="pincel" role="slider" tabindex="0" aria-label="Hasta dónde llega el color" aria-valuemin="0" aria-valuemax="100">
+        <svg viewBox="0 0 60 120" aria-hidden="true"><g stroke="#000" stroke-width="4" stroke-linejoin="round"><path d="M22 58H38L35 116H25Z" fill="#ff5fa2"/><path d="M20 40H40V60H20Z" fill="#fff"/><path d="M20 40C12 24 26 18 30 3C34 18 48 24 40 40Z" fill="#28b8e8"/></g></svg>
+      </div>
+      <div class="util" id="plumilla" role="slider" tabindex="0" aria-label="Hasta dónde llega la tinta" aria-valuemin="0" aria-valuemax="100">
+        <svg viewBox="0 0 60 120" aria-hidden="true"><g stroke="#000" stroke-width="4" stroke-linejoin="round"><path d="M22 54H38L35 116H25Z" fill="#fff"/><path d="M19 46H41V58H19Z" fill="#000"/><path d="M30 3L43 34L39 46H21L17 34Z" fill="#fff"/><path d="M30 6V28" fill="none"/><circle cx="30" cy="31" r="3" fill="#000"/></g></svg>
+      </div>
+    </div>
+    <form class="cartela" id="rapida" novalidate>
+      <label for="rapida-titulo">¿Qué web se te ha ocurrido?</label>
+      <div><input id="rapida-titulo" maxlength="40" autocomplete="off" aria-describedby="error-rapida"><button type="submit" class="boton lleno">Apuntar</button></div>
+      <p class="error" id="error-rapida" role="alert"></p>
+    </form>
+  </section>
+
+  <section class="tramo tramo-idea" id="ideas" aria-labelledby="t-ideas">
+    <header><h2 id="t-ideas">Ideas</h2><p>A lápiz, hasta que te pongas con ellas.</p></header>
+    <div class="pagina" data-estado="idea"></div>
+  </section>
+
+  <section class="tramo tramo-progreso" id="progreso" aria-labelledby="t-progreso">
+    <header><h2 id="t-progreso">En progreso</h2><p>El color llega hasta donde lleves hecho.</p></header>
+    <div class="pagina" data-estado="progreso"></div>
+  </section>
+
+  <section class="tramo tramo-acabada" id="acabadas" aria-labelledby="t-acabadas">
+    <header><h2 id="t-acabadas">Acabadas</h2><p>A todo color.</p></header>
+    <div class="pagina" data-estado="acabada"></div>
+  </section>
+  <noscript><p class="cartela">Esta página necesita JavaScript para funcionar.</p></noscript>
+</main>
+
+<footer class="copia">
+  <p id="aviso" role="status">Tus ideas se guardan solo en este navegador. Descarga una copia para no perderlas o para pasarlas a otro equipo.</p>
+  <div>
+    <button type="button" class="boton" id="descargar">Descargar copia</button>
+    <button type="button" class="boton" id="cargar">Cargar copia</button>
+    <input type="file" id="archivo" accept=".json,application/json" hidden>
+  </div>
+</footer>
+
+<dialog id="ficha" aria-labelledby="ficha-titulo">
+  <form method="dialog" id="formulario" novalidate>
+    <div class="ficha-muestra">
+      <h2 id="ficha-titulo">Editar</h2>
+      <div id="muestra"></div>
+    </div>
+    <div class="ficha-campos">
+      <label>Título<input name="titulo" maxlength="40" required autocomplete="off" aria-describedby="error-titulo"></label>
+      <p class="error" id="error-titulo" role="alert"></p>
+      <label>De qué va<textarea name="nota" rows="2" maxlength="180"></textarea></label>
+      <fieldset class="segmentos"><legend>Estado</legend>
+        <label><input type="radio" name="estado" value="idea"><span>Idea</span></label>
+        <label><input type="radio" name="estado" value="progreso"><span>En progreso</span></label>
+        <label><input type="radio" name="estado" value="acabada"><span>Acabada</span></label>
+      </fieldset>
+      <label id="campo-avance">Cuánto llevas hecho: <output name="ver"></output><input type="range" name="avance" min="5" max="95" step="5"></label>
+      <label>Enlace<input name="enlace" type="url" placeholder="https://" autocomplete="off" aria-describedby="error-enlace"></label>
+      <p class="error" id="error-enlace" role="alert"></p>
+      <label>Forma de la página<select name="composicion"></select></label>
+      <fieldset class="iconos"><legend>Dibujo</legend><div id="iconos"></div></fieldset>
+      <fieldset class="colores"><legend>Colores</legend>
+        <label>Fondo<input type="color" name="c0"></label>
+        <label>Principal<input type="color" name="c1"></label>
+        <label>Acento<input type="color" name="c2"></label>
+        <button type="button" class="boton" id="azar">Probar otros</button>
+      </fieldset>
+      <div class="acciones">
+        <button type="submit" class="boton lleno" value="guardar">Guardar</button>
+        <button type="button" class="boton" id="cancelar">Cancelar</button>
+        <button type="button" class="boton borrar" id="borrar">Borrar</button>
+      </div>
+    </div>
+  </form>
+</dialog>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
