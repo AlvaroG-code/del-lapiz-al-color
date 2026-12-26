@@ -82,18 +82,19 @@ const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
 
 function dibujaEstante() {
   const lista = ideas.some((i) => !i.web) ? [...webs, SUELTAS] : webs;
-  $("#resumen").textContent = webs.length ? "Entra en una para ver sus ideas. La portada se colorea según avanzas." : "";
+  $("#resumen").textContent = webs.length ? "Pulsa una web para entrar y añadir sus ideas." : "";
   $("#estante").innerHTML = !lista.length ? hojaVacia("Escribe arriba la web que estás haciendo y guarda dentro sus ideas.") :
     `<ul class="estante">${lista.map((w) => {
       const suyas = deWeb(w), hechas = suyas.filter((i) => i.estado === "acabada").length;
-      return `<li>${portadaWeb(w, avanceDe(suyas))}<h3><a href="#web=${encodeURIComponent(w.id)}">${esc(w.titulo)}</a></h3>
-        <p>${suyas.length ? `${plural(suyas.length, "idea", "ideas")}, ${plural(hechas, "acabada", "acabadas")}` : "Sin ideas todavía"}</p></li>`;
+      return `<li>${portadaWeb(w, avanceDe(suyas))}<h3>${esc(w.titulo)}</h3>
+        <p>${suyas.length ? `${plural(suyas.length, "idea", "ideas")}, ${plural(hechas, "acabada", "acabadas")}` : "Sin ideas todavía"}</p>
+        <a class="boton lleno" href="#web=${encodeURIComponent(w.id)}" aria-label="Añadir ideas a ${esc(w.titulo)}">Añadir ideas</a></li>`;
     }).join("")}</ul>`;
 }
 
 /* ---------- Cambiar entre la portada y una web ---------- */
 
-let portadaLista = false;
+let portadaLista = false, recienCreada = false;
 function navega(mueve = true) {
   const id = location.hash.startsWith("#web=") ? decodeURIComponent(location.hash.slice(5)) : "";
   abierta = id === SUELTAS.id ? SUELTAS : webs.find((w) => w.id === id) || null;
@@ -104,7 +105,9 @@ function navega(mueve = true) {
   if (!abierta && !portadaLista) { dibujaPortada(); animaEntrada(); portadaLista = true; }
   if (mueve) {
     scrollTo({ top: 0, behavior: "instant" });
-    if (abierta) $("#nombre-web").focus({ preventScroll: true });
+    // Al crear una web el cursor queda listo para escribir su primera idea
+    if (abierta) $(recienCreada ? "#idea-nueva" : "#nombre-web").focus({ preventScroll: true });
+    recienCreada = false;
   }
 }
 
@@ -404,6 +407,7 @@ rapido($("#crear-web"), "Escribe el nombre de la web.", (titulo) => {
   const w = limpiaWeb({ titulo, dibujo: pista(titulo) || azar(Object.keys(DIBUJOS)), colores: azar(libres.length ? libres : PALETAS) });
   webs.unshift(w);
   guarda();
+  recienCreada = true;
   location.hash = `web=${encodeURIComponent(w.id)}`;
 });
 rapido($("#crear-idea"), "Escribe un nombre para la idea.", (titulo) => {

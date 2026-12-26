@@ -76,12 +76,11 @@ main:focus { outline: 0; }
 .estante { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr)); gap: 40px 28px; margin: 0; padding: 0; list-style: none; }
 .estante li { position: relative; max-width: 320px; display: grid; align-content: start; }
 .estante .dibujo { display: block; width: 100%; overflow: visible; }
-.estante a { font-weight: 800; font-size: 1.25rem; line-height: 1.25; text-decoration: none; overflow-wrap: anywhere; }
-.estante a::after { content: ""; position: absolute; inset: 0; }
-.estante a:hover, .estante li:hover a { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 5px; }
-.estante a:focus-visible { outline: 0; }
-.estante a:focus-visible::after { outline: 4px solid #0a58ff; outline-offset: 8px; }
-.estante h3 { margin: 14px 0 2px; font-size: inherit; }
+.estante h3 { margin: 14px 0 2px; font-weight: 800; font-size: 1.25rem; line-height: 1.25; overflow-wrap: anywhere; }
+.estante .boton { justify-self: start; margin-top: 12px; text-decoration: none; }
+.estante .boton::after { content: ""; position: absolute; inset: 0; }
+.estante li:hover .boton { background: var(--rosa); color: #000; }
+.estante .boton:active { transform: none; }
 
 /* Dentro de una web */
 .cabecera { display: flex; align-items: center; justify-content: space-between; gap: 32px; min-height: 340px; padding: 32px var(--margen) 92px; overflow: hidden; border-bottom: 5px solid #000;
@@ -176,7 +175,8 @@ legend { font-weight: 700; padding: 0; margin-bottom: 4px; }
   .cabecera { min-height: 0; padding-top: 22px; }
   .adorno { display: none; }
   .estante { grid-template-columns: 1fr 1fr; gap: 28px 18px; }
-  .estante a { font-size: 1.0625rem; }
+  .estante h3 { font-size: 1.0625rem; }
+  .estante .boton { padding-inline: 11px; }
   .muestra.estrecha { width: 190px; }
   .barra nav { order: 3; width: 100%; justify-content: space-between; gap: 10px; }
   html { scroll-padding-top: 100px; }

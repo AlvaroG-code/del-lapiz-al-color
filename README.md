@@ -15,7 +15,7 @@ Se puede ver en https://alvarog-code.github.io/del-lapiz-al-color/
 ## Cómo se usa
 
 1. Escribe el nombre de la web que estás haciendo y pulsa **Crear web**.
-2. Dentro, apunta sus ideas.
+2. Dentro, apunta sus ideas. Para volver a entrar, pulsa **Añadir ideas** en su portada.
 3. Pulsa **Empezar** al ponerte con una idea y mueve la barra según avances.
 4. Al terminar, pulsa **Dar por acabada**.
 
